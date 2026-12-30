@@ -1,0 +1,10 @@
+What is the capital of India?|New Delhi
+Which language is used for Python programming?|Python
+What does CPU stand for?|Central Processing Unit
+What does RAM stand for?|Random Access Memory
+Which company developed Python?|Python Software Foundation
+What is the extension of Python files?|.py
+Which symbol is used for comments in Python?|#
+What is the output of 2+3?|5
+Which keyword is used to define a function?|def
+Which data type stores True or False?|Boolean

@@ -1,43 +1,110 @@
-def load_questions(filename):
+import random
+
+
+def load_questions(path):
     questions = []
 
-    with open(filename, "r") as file:
-        for line in file:
-            parts = line.strip().split("|")
+    with open(path, "r") as file:
+        for line_number, line in enumerate(file, start=1):
+            line = line.strip()
 
-            if len(parts) == 6:
-                questions.append(parts)
+            if not line:
+                continue
+
+            if "|" not in line:
+                print(f"Warning: Invalid line {line_number}")
+                continue
+
+            parts = line.split("|", 1)
+
+            if len(parts) != 2 or not parts[0].strip() or not parts[1].strip():
+                print(f"Warning: Invalid line {line_number}")
+                continue
+
+            question = parts[0].strip()
+            answer = parts[1].strip()
+
+            questions.append({
+                "question": question,
+                "answer": answer
+            })
 
     return questions
 
 
-def run_quiz():
+def ask_question(q):
+    print("\n" + q["question"])
+    user_answer = input("Your answer: ")
+
+    correct_answer = q["answer"]
+
+    if user_answer.strip().lower() == correct_answer.strip().lower():
+        print("Correct!")
+        return True
+
+    else:
+        print("Wrong!")
+        return False
+
+
+def play_quiz():
     questions = load_questions("questions.txt")
+
+    if not questions:
+        print("No valid questions found!")
+        return
+
+    random.shuffle(questions)
+
+    print("\nWelcome to QuizCraft!")
+    print("Total available questions:", len(questions))
+
+    while True:
+        try:
+            count = int(input("\nHow many questions do you want to answer? "))
+
+            if 1 <= count <= len(questions):
+                break
+
+            print("Please enter a valid number.")
+
+        except ValueError:
+            print("Please enter a number.")
+
+    selected_questions = questions[:count]
+
     score = 0
+    wrong_answers = []
 
-    print("\n===== QUIZCRAFT =====")
-    print("Welcome to Python Quiz Game!\n")
-
-    for i, q in enumerate(questions, 1):
-        print(f"\nQ{i}. {q[0]}")
-
-        for j in range(1, 5):
-            print(f"{j}. {q[j]}")
-
-        answer = input("Enter your answer (1-4): ")
-
-        if answer == q[5]:
-            print("Correct Answer!")
+    for q in selected_questions:
+        if ask_question(q):
             score += 1
         else:
-            print("Wrong Answer!")
-            print("Correct option:", q[5])
+            wrong_answers.append(q)
 
-    print("\n===== QUIZ RESULT =====")
-    print("Total Questions:", len(questions))
+    percentage = (score / count) * 100
+
+    print("\n========== QUIZ RESULT ==========")
+    print("Total Questions:", count)
     print("Correct Answers:", score)
-    print("Wrong Answers:", len(questions) - score)
-    print("Final Score:", score, "/", len(questions))
+    print("Wrong Answers:", len(wrong_answers))
+    print("Percentage:", round(percentage, 2), "%")
+
+    if wrong_answers:
+        print("\nReview Your Wrong Answers:")
+
+        for q in wrong_answers:
+            print("Question:", q["question"])
+            print("Correct Answer:", q["answer"])
+
+    print("=================================")
 
 
-run_quiz()
+while True:
+    play_quiz()
+
+    again = input("\nPlay again? (y/n): ").strip().lower()
+
+    if again != "y":
+        print("\nThank you for playing QuizCraft!")
+        break
